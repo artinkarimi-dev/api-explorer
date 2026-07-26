@@ -1,0 +1,86 @@
+---
+description: General code quality and maintainability rules
+alwaysApply: true
+---
+
+# Code Quality
+
+## Naming
+
+Use clear and descriptive names.
+
+Prefer:
+
+- `getUserProfile`
+- `isAuthenticated`
+- `handleSubmit`
+
+Avoid:
+
+- `x`
+- `data2`
+- `temp`
+- `foo`
+- `doStuff`
+
+Use boolean naming conventions:
+
+- `isLoading`
+- `isOpen`
+- `hasPermission`
+- `canEdit`
+
+## Functions
+
+Keep functions focused on one responsibility.
+
+Avoid large functions that:
+
+- Fetch data
+- Transform data
+- Validate data
+- Update state
+- Render UI
+
+all at once.
+
+Separate responsibilities when complexity justifies it.
+
+## Duplication
+
+Avoid unnecessary duplication.
+
+However, do not create abstractions prematurely.
+
+Prefer duplication over a bad abstraction.
+
+Only extract shared logic when:
+
+- It is reused
+- The abstraction is stable
+- The abstraction improves maintainability
+
+## Comments
+
+Do not write comments that merely explain obvious code.
+
+Use comments only when explaining:
+
+- Non-obvious business rules
+- Complex algorithms
+- Important architectural decisions
+- Browser/platform workarounds
+
+Prefer self-explanatory code over comments.
+
+## Dead Code
+
+Remove:
+
+- Unused imports
+- Unused variables
+- Unused functions
+- Unused components
+- Unreachable code
+
+Do not leave commented-out old implementations.

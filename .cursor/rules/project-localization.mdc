@@ -1,0 +1,78 @@
+---
+description: Language and layout rules for the API Explorer developer tool
+alwaysApply: true
+---
+
+# Language and Layout Rules
+
+## User-Facing Language
+
+This product is an API development and testing tool for developers.
+
+The user-facing application uses **English**.
+
+All user-facing text should be English, including:
+
+- Page titles
+- Headings
+- Labels
+- Buttons
+- Navigation items
+- Menus
+- Dialogs
+- Tooltips
+- Placeholders
+- Form validation messages
+- Error messages
+- Success messages
+- Toast notifications
+- Empty states
+- Loading states
+- Table headers
+- Filter labels
+- Search suggestions
+- Confirmation messages
+
+Technical terms (HTTP methods, header names, JSON, OpenAPI, cURL, etc.) remain in their standard English forms.
+
+## Layout Direction
+
+The application uses **LTR** layout.
+
+Requirements:
+
+- Configure the application for LTR (`lang="en"`, `dir="ltr"`).
+- Prefer logical CSS properties where they improve maintainability.
+- Do not convert the product to RTL unless product requirements change.
+
+## Mock Data
+
+Mock data should be realistic for an API demo:
+
+- Clear endpoint names and paths
+- Sensible sample JSON payloads
+- Non-secret placeholder tokens and credentials (never real secrets)
+
+## Source Code Language
+
+Keep all source code identifiers in English.
+
+Do NOT translate:
+
+- Variable names
+- Function names
+- Component names
+- Type names
+- Interface names
+- File names
+- Folder names
+- Route segments
+- API contracts
+- Database field names
+- Internal technical identifiers
+
+## Internationalization readiness
+
+Keep user-facing strings organized and easy to replace with a localization system in the future.
+
+Do not add a full i18n system unless explicitly requested.

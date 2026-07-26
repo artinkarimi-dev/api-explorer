@@ -1,0 +1,101 @@
+---
+description: Next.js App Router architecture and best practices
+alwaysApply: true
+---
+
+# Next.js Rules
+
+## App Router
+
+Use the Next.js App Router architecture.
+
+Prefer:
+
+- Server Components by default
+- Client Components only when required
+
+Use `"use client"` only when the component requires:
+
+- React state
+- React effects
+- Browser APIs
+- Event handlers
+- Client-side interaction
+
+Do not add `"use client"` to parent components unnecessarily.
+
+## Server vs Client
+
+Keep the Client Component boundary as small as possible.
+
+Prefer:
+
+Server Component
+→ Server Component
+→ Client Component for interactive section
+
+Avoid:
+
+Server Component
+→ Entire page marked as `"use client"`
+
+## Data Fetching
+
+Do not fetch data in Client Components unless client-side fetching is genuinely required.
+
+Prefer server-side data fetching when appropriate.
+
+Keep data fetching logic separate from presentation components.
+
+## Routing
+
+Use Next.js routing conventions.
+
+Avoid manually implementing routing logic when Next.js provides the appropriate solution.
+
+Use:
+
+- `Link`
+- `redirect`
+- `notFound`
+
+appropriately.
+
+## Metadata
+
+Use Next.js metadata APIs for SEO.
+
+Prefer:
+
+- `metadata`
+- `generateMetadata`
+
+Do not manually inject metadata into page components.
+
+## Loading and Errors
+
+Use Next.js conventions where appropriate:
+
+- `loading.tsx`
+- `error.tsx`
+- `not-found.tsx`
+
+Provide meaningful loading and error experiences.
+
+## Images
+
+Use `next/image` for application images when appropriate.
+
+Do not use plain `<img>` unless there is a specific reason.
+
+## Navigation
+
+Use `next/link` instead of plain `<a>` for internal navigation.
+
+## Environment Variables
+
+Never expose server-only environment variables to the client.
+
+Only variables explicitly prefixed for client exposure may be used in Client Components.
+
+Never hardcode secrets.
