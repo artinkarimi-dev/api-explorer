@@ -5,6 +5,7 @@ import {
   DownloadSimpleIcon,
   FloppyDiskIcon,
   GearSixIcon,
+  GithubLogoIcon,
   KeyboardIcon,
   MagnifyingGlassIcon,
   MoonIcon,
@@ -109,6 +110,14 @@ export function ExplorerToolbar({
             {subtitle}
           </p>
         </div>
+        <a
+          href="https://github.com/mohsen104"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden truncate text-[11px] text-muted-foreground transition-colors hover:text-foreground sm:inline"
+          title="Mohsen Karimvand on GitHub">
+          by Mohsen Karimvand
+        </a>
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
@@ -279,6 +288,28 @@ export function ExplorerToolbar({
             }
           />
           <TooltipContent>Shortcuts</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                nativeButton={false}
+                render={
+                  <a
+                    href="https://github.com/mohsen104"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+                variant="outline"
+                size="icon-sm"
+                aria-label="Mohsen Karimvand on GitHub">
+                <GithubLogoIcon className="size-4" />
+              </Button>
+            }
+          />
+          <TooltipContent>Mohsen Karimvand · GitHub</TooltipContent>
         </Tooltip>
       </div>
     </header>

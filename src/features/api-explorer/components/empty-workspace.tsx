@@ -32,6 +32,16 @@ export function EmptyWorkspace({
           Import
         </Button>
       </div>
+      <p className="text-xs text-muted-foreground">
+        by{" "}
+        <a
+          href="https://github.com/mohsen104"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline-offset-2 transition-colors hover:text-foreground hover:underline">
+          Mohsen Karimvand
+        </a>
+      </p>
     </div>
   );
 }

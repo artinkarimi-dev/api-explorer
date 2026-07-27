@@ -1,6 +1,5 @@
 # API Explorer
 
-[![CI](https://github.com/mohsen104/api-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/mohsen104/api-explorer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A production-quality API workspace for exploring, documenting, configuring, sending, and inspecting HTTP requests.
@@ -92,6 +91,10 @@ Security reports: see [SECURITY.md](SECURITY.md).
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+## Author
+
+**Mohsen Karimvand** — [github.com/mohsen104](https://github.com/mohsen104)
 
 ## Open-source invitation
 

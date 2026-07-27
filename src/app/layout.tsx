@@ -30,6 +30,7 @@ export const metadata: Metadata = {
   title: "API Explorer",
   description:
     "A production-quality API Explorer for building, sending, and inspecting HTTP requests.",
+  authors: [{ name: "Mohsen Karimvand", url: "https://github.com/mohsen104" }],
 };
 
 export default function RootLayout({
