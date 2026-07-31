@@ -3,7 +3,7 @@
 import { CopyIcon } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Button } from "@/components/ui/button";
@@ -66,10 +66,6 @@ export function CodegenDialog({
   const environments = useExplorerStore((s) => s.environments);
   const activeEnvironmentId = useExplorerStore((s) => s.activeEnvironmentId);
 
-  useEffect(() => {
-    if (!open) setLanguage(DEFAULT_LANGUAGE);
-  }, [open]);
-
   const code = useMemo(() => {
     const vars = buildVariableMap(
       getActiveVariables(environments, activeEnvironmentId)
@@ -83,7 +79,13 @@ export function CodegenDialog({
   }));
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) setLanguage(DEFAULT_LANGUAGE);
+        onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent className="max-h-[85vh] overflow-x-hidden overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Generate code</DialogTitle>

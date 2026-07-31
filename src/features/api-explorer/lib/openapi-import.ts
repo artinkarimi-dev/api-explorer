@@ -849,7 +849,7 @@ function importAsyncApi3(
   for (const [operationKey, operationRaw] of Object.entries(operations)) {
     if (!isRecord(operationRaw)) continue;
 
-    let operation = dereference(root, operationRaw) as Record<string, unknown>;
+    const operation = dereference(root, operationRaw) as Record<string, unknown>;
     const action =
       operation.action === "send" || operation.action === "receive"
         ? operation.action

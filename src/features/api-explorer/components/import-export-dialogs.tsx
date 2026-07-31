@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,6 +27,7 @@ import {
 import { exportRequestAsJson, parseCurl } from "../lib/curl";
 import { generateCurl } from "../lib/codegen";
 import { copyToClipboard } from "../lib/json";
+import { parseSharedCollectionBundle, SHARED_COLLECTION_FORMAT } from "../lib/collection-sharing";
 import { buildVariableMap, getActiveVariables } from "../lib/env";
 import {
   importOpenApiDocument,
@@ -51,17 +52,19 @@ export function ImportDialog({
   const importCollectionBundle = useExplorerStore((s) => s.importCollectionBundle);
   const importOpenApiResult = useExplorerStore((s) => s.importOpenApiResult);
 
-  useEffect(() => {
-    if (!open) {
-      setTab("curl");
-      setText("");
-      setPreview(null);
-      setBusy(false);
-    }
-  }, [open]);
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          setTab("curl");
+          setText("");
+          setPreview(null);
+          setBusy(false);
+        }
+        onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent className="overflow-x-hidden sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Import</DialogTitle>
@@ -90,7 +93,7 @@ export function ImportDialog({
           </TabsContent>
           <TabsContent value="collection" className="mt-3 min-w-0 space-y-3">
             <p className="text-sm text-muted-foreground">
-              Import a native API Explorer collection export (not Postman v2).
+              Import a native or shared API Explorer collection export (not Postman v2).
             </p>
             <Textarea
               value={text}
@@ -175,7 +178,7 @@ export function ImportDialog({
           </Button>
           <Button
             type="button"
-            disabled={busy}
+            disabled={busy || !text.trim()}
             onClick={async () => {
               try {
                 setBusy(true);
@@ -184,7 +187,10 @@ export function ImportDialog({
                   setDraft(draft);
                   toast.success("Imported cURL request");
                 } else if (tab === "collection") {
-                  const bundle = parseCollectionBundle(text);
+                  const parsed = JSON.parse(text) as { format?: string };
+                  const bundle = parsed.format === SHARED_COLLECTION_FORMAT
+                    ? parseSharedCollectionBundle(text)
+                    : parseCollectionBundle(text);
                   importCollectionBundle(bundle);
                   toast.success(`Imported collection “${bundle.collection.name}”`);
                 } else {
@@ -232,13 +238,7 @@ export function ExportDialog({
   const savedRequests = useExplorerStore((s) => s.savedRequests);
   const [collectionId, setCollectionId] = useState("");
 
-  useEffect(() => {
-    if (open) {
-      setCollectionId(collections[0]?.id ?? "");
-    } else {
-      setCollectionId("");
-    }
-  }, [open, collections]);
+  const selectedCollectionId = collectionId || collections[0]?.id || "";
 
   const vars = buildVariableMap(
     getActiveVariables(environments, activeEnvironmentId)
@@ -253,17 +253,23 @@ export function ExportDialog({
   const json = exportRequestAsJson(draft);
 
   const collectionJson = useMemo(() => {
-    const collection = collections.find((c) => c.id === collectionId);
+    const collection = collections.find((c) => c.id === selectedCollectionId);
     if (!collection) return "";
     return JSON.stringify(
       exportCollectionBundle(collection, savedRequests),
       null,
       2
     );
-  }, [collectionId, collections, savedRequests]);
+  }, [selectedCollectionId, collections, savedRequests]);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) setCollectionId("");
+        onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Export</DialogTitle>
@@ -323,7 +329,7 @@ export function ExportDialog({
             <div className="flex flex-col gap-2">
               <Label>Collection</Label>
               <Select
-                value={collectionId}
+                value={selectedCollectionId}
                 onValueChange={(v) => v && setCollectionId(v)}
                 items={collections.map((c) => ({
                   value: c.id,

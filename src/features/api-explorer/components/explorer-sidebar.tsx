@@ -7,6 +7,7 @@ import {
   TrashIcon,
   ArrowsLeftRightIcon,
   StarIcon,
+  ShareNetworkIcon,
 } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -28,12 +29,14 @@ import {
   SelectOptionDialog,
 } from "./confirm-dialogs";
 import { MethodBadge, statusTone } from "./method-badge";
+import { ShareCollectionDialog } from "./share-collection-dialog";
 
 type DialogState =
   | { type: "none" }
   | { type: "new-collection" }
   | { type: "rename-collection"; id: string; name: string }
   | { type: "delete-collection"; id: string; name: string }
+  | { type: "share-collection"; id: string }
   | { type: "move-request"; id: string; collectionId: string }
   | { type: "clear-history" };
 
@@ -246,6 +249,21 @@ export function ExplorerSidebar({ className }: { className?: string }) {
                           type="button"
                           size="icon-xs"
                           variant="ghost"
+                          className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                          aria-label="Share collection"
+                          onClick={() =>
+                            setDialog({
+                              type: "share-collection",
+                              id: col.id,
+                            })
+                          }
+                        >
+                          <ShareNetworkIcon className="size-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon-xs"
+                          variant="ghost"
                           className="opacity-0 group-hover:opacity-100"
                           aria-label="Rename collection"
                           onClick={() =>
@@ -403,6 +421,11 @@ export function ExplorerSidebar({ className }: { className?: string }) {
         </TabsContent>
       </Tabs>
 
+      <ShareCollectionDialog
+        collectionId={dialog.type === "share-collection" ? dialog.id : null}
+        open={dialog.type === "share-collection"}
+        onOpenChange={(open) => !open && setDialog({ type: "none" })}
+      />
       <PromptNameDialog
         open={dialog.type === "new-collection"}
         onOpenChange={(open) => !open && setDialog({ type: "none" })}
