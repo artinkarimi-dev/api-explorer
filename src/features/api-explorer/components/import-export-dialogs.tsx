@@ -27,7 +27,11 @@ import {
 import { exportRequestAsJson, parseCurl } from "../lib/curl";
 import { generateCurl } from "../lib/codegen";
 import { copyToClipboard } from "../lib/json";
-import { parseSharedCollectionBundle, SHARED_COLLECTION_FORMAT } from "../lib/collection-sharing";
+import {
+  isSharedCollectionPayload,
+  MAX_SHARED_COLLECTION_BYTES,
+  parseSharedCollectionBundle,
+} from "../lib/collection-sharing";
 import { buildVariableMap, getActiveVariables } from "../lib/env";
 import {
   importOpenApiDocument,
@@ -36,6 +40,16 @@ import {
 } from "../lib/openapi-import";
 import { resolveRequestDraft } from "../lib/resolve-request";
 import { useExplorerStore } from "../store/explorer-store";
+
+function parseImportableCollection(text: string) {
+  if (new TextEncoder().encode(text).length > MAX_SHARED_COLLECTION_BYTES) {
+    throw new Error("Collection file exceeds the 5 MB limit");
+  }
+  const parsed = JSON.parse(text) as unknown;
+  return isSharedCollectionPayload(parsed)
+    ? parseSharedCollectionBundle(text)
+    : parseCollectionBundle(text);
+}
 
 export function ImportDialog({
   open,
@@ -52,19 +66,20 @@ export function ImportDialog({
   const importCollectionBundle = useExplorerStore((s) => s.importCollectionBundle);
   const importOpenApiResult = useExplorerStore((s) => s.importOpenApiResult);
 
+  const resetState = () => {
+    setTab("curl");
+    setText("");
+    setPreview(null);
+    setBusy(false);
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) resetState();
+    onOpenChange(nextOpen);
+  };
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) {
-          setTab("curl");
-          setText("");
-          setPreview(null);
-          setBusy(false);
-        }
-        onOpenChange(nextOpen);
-      }}
-    >
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="overflow-x-hidden sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Import</DialogTitle>
@@ -93,7 +108,8 @@ export function ImportDialog({
           </TabsContent>
           <TabsContent value="collection" className="mt-3 min-w-0 space-y-3">
             <p className="text-sm text-muted-foreground">
-              Import a native or shared API Explorer collection export (not Postman v2).
+              Import a native backup or sanitized shared API Explorer collection
+              (not Postman v2).
             </p>
             <Textarea
               value={text}
@@ -110,6 +126,11 @@ export function ImportDialog({
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+                if (file.size > MAX_SHARED_COLLECTION_BYTES) {
+                  toast.error("Collection file exceeds the 5 MB limit");
+                  e.currentTarget.value = "";
+                  return;
+                }
                 setText(await file.text());
               }}
             />
@@ -173,7 +194,7 @@ export function ImportDialog({
           </TabsContent>
         </Tabs>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
             Cancel
           </Button>
           <Button
@@ -187,10 +208,7 @@ export function ImportDialog({
                   setDraft(draft);
                   toast.success("Imported cURL request");
                 } else if (tab === "collection") {
-                  const parsed = JSON.parse(text) as { format?: string };
-                  const bundle = parsed.format === SHARED_COLLECTION_FORMAT
-                    ? parseSharedCollectionBundle(text)
-                    : parseCollectionBundle(text);
+                  const bundle = parseImportableCollection(text);
                   importCollectionBundle(bundle);
                   toast.success(`Imported collection “${bundle.collection.name}”`);
                 } else {
@@ -208,7 +226,7 @@ export function ImportDialog({
                     toast.message(warning);
                   }
                 }
-                onOpenChange(false);
+                handleOpenChange(false);
               } catch (e) {
                 toast.error(e instanceof Error ? e.message : "Import failed");
               } finally {
@@ -237,8 +255,14 @@ export function ExportDialog({
   const collections = useExplorerStore((s) => s.collections);
   const savedRequests = useExplorerStore((s) => s.savedRequests);
   const [collectionId, setCollectionId] = useState("");
+  const selectedCollectionId = collections.some((c) => c.id === collectionId)
+    ? collectionId
+    : collections[0]?.id ?? "";
 
-  const selectedCollectionId = collectionId || collections[0]?.id || "";
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) setCollectionId("");
+    onOpenChange(nextOpen);
+  };
 
   const vars = buildVariableMap(
     getActiveVariables(environments, activeEnvironmentId)
@@ -263,13 +287,7 @@ export function ExportDialog({
   }, [selectedCollectionId, collections, savedRequests]);
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) setCollectionId("");
-        onOpenChange(nextOpen);
-      }}
-    >
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Export</DialogTitle>
@@ -326,6 +344,11 @@ export function ExportDialog({
             </div>
           </TabsContent>
           <TabsContent value="collection" className="mt-3 space-y-3">
+            <p className="text-sm text-amber-700 dark:text-amber-400">
+              This backup export preserves all request data, including credentials.
+              Use Share collection from the sidebar when sending a collection to
+              someone else.
+            </p>
             <div className="flex flex-col gap-2">
               <Label>Collection</Label>
               <Select
@@ -359,16 +382,16 @@ export function ExportDialog({
               onClick={async () => {
                 const ok = await copyToClipboard(collectionJson);
                 toast[ok ? "success" : "error"](
-                  ok ? "Collection JSON copied" : "Copy failed"
+                  ok ? "Backup JSON copied" : "Copy failed"
                 );
               }}
             >
-              Copy collection JSON
+              Copy backup JSON
             </Button>
           </TabsContent>
         </Tabs>
         <DialogFooter>
-          <Button type="button" onClick={() => onOpenChange(false)}>
+          <Button type="button" onClick={() => handleOpenChange(false)}>
             Close
           </Button>
         </DialogFooter>

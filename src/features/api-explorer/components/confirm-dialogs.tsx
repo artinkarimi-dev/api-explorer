@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -36,75 +36,54 @@ export function PromptNameDialog({
   confirmLabel?: string;
   onConfirm: (value: string) => void;
 }) {
+  const [value, setValue] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setValue(initialValue);
+    } else {
+      setValue("");
+    }
+  }, [open, initialValue]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {open ? (
-        <PromptNameDialogContent
-          title={title}
-          label={label}
-          initialValue={initialValue}
-          confirmLabel={confirmLabel}
-          onConfirm={onConfirm}
-          onOpenChange={onOpenChange}
-        />
-      ) : null}
-    </Dialog>
-  );
-}
-
-function PromptNameDialogContent({
-  title,
-  label,
-  initialValue,
-  confirmLabel,
-  onConfirm,
-  onOpenChange,
-}: {
-  title: string;
-  label: string;
-  initialValue: string;
-  confirmLabel: string;
-  onConfirm: (value: string) => void;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const [value, setValue] = useState(initialValue);
-
-  return (
-    <DialogContent className="sm:max-w-md">
-      <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-      </DialogHeader>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="prompt-name-input">{label}</Label>
-        <Input
-          id="prompt-name-input"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          autoFocus
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && value.trim()) {
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="prompt-name-input">{label}</Label>
+          <Input
+            id="prompt-name-input"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && value.trim()) {
+                onConfirm(value.trim());
+                onOpenChange(false);
+              }
+            }}
+          />
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={!value.trim()}
+            onClick={() => {
               onConfirm(value.trim());
               onOpenChange(false);
-            }
-          }}
-        />
-      </div>
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          disabled={!value.trim()}
-          onClick={() => {
-            onConfirm(value.trim());
-            onOpenChange(false);
-          }}
-        >
-          {confirmLabel}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
+            }}
+          >
+            {confirmLabel}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -171,81 +150,57 @@ export function SelectOptionDialog({
   confirmLabel?: string;
   onConfirm: (value: string) => void;
 }) {
+  const [value, setValue] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setValue(initialValue ?? options[0]?.value ?? "");
+    } else {
+      setValue("");
+    }
+  }, [open, initialValue, options]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {open ? (
-        <SelectOptionDialogContent
-          title={title}
-          label={label}
-          options={options}
-          initialValue={initialValue ?? options[0]?.value ?? ""}
-          confirmLabel={confirmLabel}
-          onConfirm={onConfirm}
-          onOpenChange={onOpenChange}
-        />
-      ) : null}
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-2">
+          <Label>{label}</Label>
+          <Select
+            value={value}
+            onValueChange={(v) => v && setValue(v)}
+            items={options}
+          >
+            <SelectTrigger className="w-full border border-border">
+              <SelectValue placeholder="Select an option" />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={!value}
+            onClick={() => {
+              onConfirm(value);
+              onOpenChange(false);
+            }}
+          >
+            {confirmLabel}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
-  );
-}
-
-function SelectOptionDialogContent({
-  title,
-  label,
-  options,
-  initialValue,
-  confirmLabel,
-  onConfirm,
-  onOpenChange,
-}: {
-  title: string;
-  label: string;
-  options: { value: string; label: string }[];
-  initialValue: string;
-  confirmLabel: string;
-  onConfirm: (value: string) => void;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const [value, setValue] = useState(initialValue);
-
-  return (
-    <DialogContent className="sm:max-w-md">
-      <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-      </DialogHeader>
-      <div className="flex flex-col gap-2">
-        <Label>{label}</Label>
-        <Select
-          value={value}
-          onValueChange={(v) => v && setValue(v)}
-          items={options}
-        >
-          <SelectTrigger className="w-full border border-border">
-            <SelectValue placeholder="Select an option" />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          disabled={!value}
-          onClick={() => {
-            onConfirm(value);
-            onOpenChange(false);
-          }}
-        >
-          {confirmLabel}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
   );
 }
